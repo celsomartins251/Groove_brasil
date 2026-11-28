@@ -1,5 +1,5 @@
 /*
- * eBatuque — adaptador FluidSynth / js-synthesizer
+ * Groove Brasil — adaptador FluidSynth / js-synthesizer
  * Requer os artefatos locais descritos em FLUIDSYNTH_INTEGRATION.md.
  * Não utiliza CDN. Sem os arquivos locais, o app mantém o motor Web Audio provisório.
  */
