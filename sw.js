@@ -1,4 +1,4 @@
-const CACHE = 'ebatuque-shell-v4';
+const CACHE = 'ebatuque-shell-v5';
 const CORE = ['./', './index.html', './manifest.webmanifest', './fluid-engine.js', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
