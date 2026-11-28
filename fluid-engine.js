@@ -51,7 +51,7 @@
       this.ready = false;
     }
 
-    async load(context, destination) {
+    async load(context, destination, soundfontData = null) {
       if (this.ready) return this;
       this.context = context;
       if (!context.audioWorklet) throw new Error('AudioWorklet não disponível neste navegador.');
@@ -69,16 +69,26 @@
       this.node = this.synth.createAudioNode(context);
       this.node.connect(destination);
 
-      const response = await fetch(this.paths.soundfont, { cache: 'no-cache' });
-      if (!response.ok) throw new Error('SoundFont local não encontrado: ' + this.paths.soundfont);
-      const soundfontData = await response.arrayBuffer();
+      if (!soundfontData) {
+        const response = await fetch(this.paths.soundfont, { cache: 'no-cache' });
+        if (!response.ok) throw new Error('SoundFont local não encontrado: ' + this.paths.soundfont);
+        soundfontData = await response.arrayBuffer();
+      }
       this.soundfontId = await this.synth.loadSFont(soundfontData);
-
       this.sequencer = await this.synth.createSequencer();
       await this.sequencer.registerSynthesizer(this.synth);
       this.sequencer.setTimeScale(1000);
       this.ready = true;
       return this;
+    }
+
+    async replaceSoundFont(soundfontData, tracks = []) {
+      if (!this.ready) throw new Error('O motor FluidSynth ainda não foi inicializado.');
+      this.stop();
+      const nextId = await this.synth.loadSFont(soundfontData);
+      this.soundfontId = nextId;
+      if (tracks.length) this.configureTracks(tracks);
+      return nextId;
     }
 
     configureTracks(tracks) {
