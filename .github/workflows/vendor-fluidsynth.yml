@@ -1,0 +1,41 @@
+name: Vendor FluidSynth offline assets
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/vendor-fluidsynth.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download official js-synthesizer package
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/js-synth /tmp/package vendor licenses
+          curl -fsSL https://registry.npmjs.org/js-synthesizer/-/js-synthesizer-1.13.0.tgz -o /tmp/js-synth/package.tgz
+          tar -xzf /tmp/js-synth/package.tgz -C /tmp/js-synth
+          cp /tmp/js-synth/package/dist/js-synthesizer.min.js vendor/
+          cp /tmp/js-synth/package/dist/js-synthesizer.worklet.min.js vendor/
+          cp /tmp/js-synth/package/externals/libfluidsynth-2.4.6.js vendor/
+          cp /tmp/js-synth/package/LICENSE licenses/js-synthesizer-BSD-3-Clause.txt
+          cp /tmp/js-synth/package/externals/README.md licenses/FluidSynth-external-notices.txt
+          test -s vendor/js-synthesizer.min.js
+          test -s vendor/js-synthesizer.worklet.min.js
+          test -s vendor/libfluidsynth-2.4.6.js
+      - name: Commit vendored runtime
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor licenses
+          if git diff --cached --quiet; then
+            echo "Assets already current."
+          else
+            git commit -m "Vendor FluidSynth WebAssembly runtime for offline use"
+            git push
+          fi
