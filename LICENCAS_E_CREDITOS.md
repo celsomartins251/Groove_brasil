@@ -1,4 +1,4 @@
-# Licenças e créditos técnicos — eBatuque
+# Licenças e créditos técnicos — Groove Brasil
 
 Antes de distribuir a versão com FluidSynth, mantenha os avisos e textos integrais das licenças junto dos arquivos correspondentes.
 
