@@ -1,6 +1,10 @@
-# eBatuque — integração do motor FluidSynth
+# Groove Brasil — integração do motor FluidSynth
 
 ## Estado desta etapa
+
+Os três arquivos de runtime foram adicionados ao repositório em `vendor/` a partir do pacote oficial `js-synthesizer` 1.13.0. O Service Worker foi configurado para pré-carregá-los no cache local. O arquivo SF2 escolhido pelo usuário é salvo no IndexedDB do próprio dispositivo e restaurado automaticamente na próxima abertura; o SoundFont não é enviado ao GitHub. É necessário abrir o app online uma vez, importar o SF2 e aguardar o cache do PWA antes de usar tudo offline.
+
+A integração ainda precisa de teste real de áudio no Chrome Android e validação do modo offline no dispositivo; a presença dos arquivos no repositório, por si só, não comprova a reprodução sonora.
 
 O adaptador `fluid-engine.js` foi criado para usar FluidSynth em WebAssembly com `AudioWorklet` e sequenciador MIDI interno. O aplicativo continua funcionando com o sintetizador Web Audio provisório quando os arquivos de distribuição ainda não estiverem instalados. Portanto, esta entrega prepara a integração, mas **não declara o FluidSynth ativo**.
 
@@ -41,11 +45,11 @@ Os dois arquivos `js-synthesizer` devem vir da distribuição npm oficial da mes
 
 Candidato recomendado para a primeira integração: **GeneralUser GS 2.0.3**, aproximadamente 32 MB, compatível com GM/GS e com 13 kits de percussão. A licença do autor permite inclusão em projetos de software, inclusive comerciais, desde que haja atribuição e a licença acompanhe a distribuição. O próprio autor ressalta que não consegue garantir a origem de todos os samples de terceiros; essa ressalva deve ser considerada antes de uma distribuição comercial ampla.
 
-A licença não autoriza vender o SoundFont isoladamente nem incluí-lo como parte de uma coleção de SoundFonts. O eBatuque o utilizaria como banco de som integrado ao aplicativo, com crédito e cópia integral da licença.
+A licença não autoriza vender o SoundFont isoladamente nem incluí-lo como parte de uma coleção de SoundFonts. O Groove Brasil o utilizaria como banco de som integrado ao aplicativo, com crédito e cópia integral da licença.
 
 ## Mapeamento inicial de percussão GM
 
-| Pista do eBatuque | Nota GM | Timbre aproximado |
+| Pista do Groove Brasil | Nota GM | Timbre aproximado |
 |---|---:|---|
 | Surdo | 36 | Bass Drum 1 |
 | Surdo grave / zabumba | 35 | Acoustic Bass Drum |
