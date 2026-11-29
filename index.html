@@ -159,7 +159,7 @@ const rhythms={
 const cloneTracks=r=>{
  const steps=(r.meter==='2/4'?8:16)*r.bars;
  const rhythmTracks=key==='samba'?r.tracks.filter(t=>t[0]!=='Surdo 1'&&t[0]!=='Surdo 2'):r.tracks;
- const base=rhythmTracks.map((t,i)=>({id:`${key}-${i}`,name:t[0],type:t[1],pattern:t[2],pan:t[3],volume:t[4],midiNote:Number.isInteger(t[5])?t[5]:null,mute:false,solo:false,custom:false,sampleKey:t[1]==='tamb'?'tamborim':null,gain:null,panNode:null}));
+ const base=rhythmTracks.map((t,i)=>({id:`${key}-${i}`,name:t[0],type:t[1],pattern:key==='samba'&&t[0]==='Tamborim'?'.'.repeat(steps):t[2],pan:t[3],volume:t[4],midiNote:Number.isInteger(t[5])?t[5]:null,mute:false,solo:false,custom:false,sampleKey:t[1]==='tamb'?'tamborim':null,gain:null,panNode:null}));
  return base.concat([
   {id:`${key}-surdo-sample`,name:'Surdo',type:'surdo',pattern:key==='samba'?'X.......x.......':'.'.repeat(steps),pan:0,volume:.82,mute:false,solo:false,custom:false,sampleKey:'surdo',gain:null,panNode:null},
   {id:`${key}-pandeiro-1`,name:'Pandeiro 1',type:'pand',pattern:'.'.repeat(steps),pan:.18,volume:.68,mute:false,solo:false,custom:false,sampleKey:'pand1',loopSample:true,gain:null,panNode:null},
