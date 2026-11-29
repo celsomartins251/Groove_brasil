@@ -85,9 +85,13 @@
     async replaceSoundFont(soundfontData, tracks = []) {
       if (!this.ready) throw new Error('O motor FluidSynth ainda não foi inicializado.');
       this.stop();
+      const previousId = this.soundfontId;
       const nextId = await this.synth.loadSFont(soundfontData);
       this.soundfontId = nextId;
       if (tracks.length) this.configureTracks(tracks);
+      if (Number.isInteger(previousId) && previousId !== nextId) {
+        await this.synth.unloadSFontAsync(previousId);
+      }
       return nextId;
     }
 
