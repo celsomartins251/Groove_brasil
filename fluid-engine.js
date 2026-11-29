@@ -125,7 +125,7 @@
 
     schedule(track, audioTime, accent) {
       if (!this.ready || !this.sequencer || !Number.isInteger(track.fluidChannel)) return;
-      const note = GM_DRUM_NOTE[track.type] ?? 70;
+      const note = Number.isInteger(track.midiNote) ? track.midiNote : (GM_DRUM_NOTE[track.type] ?? 70);
       const velocity = accent ? 118 : 88;
       const tick = Math.max(this.baseTick, Math.round(this.baseTick + (audioTime - this.baseAudioTime) * 1000));
       this.sequencer.sendEventAt({
