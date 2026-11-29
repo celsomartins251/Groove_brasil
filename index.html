@@ -49,35 +49,65 @@ async function loadPercussionSamples(){
 function triggerSample(track,time,accent){
  const buffer=sampleBuffers[track.sampleKey];if(!buffer||!track.gain)return false;
  const source=ctx.createBufferSource(),velocity=ctx.createGain();source.buffer=buffer;
+ // Surdo e demais golpes sampleados sempre tocam na velocidade e afinação originais.
+ source.playbackRate.setValueAtTime(1,time);source.detune.setValueAtTime(0,time);
  velocity.gain.setValueAtTime(accent?1:.68,time);source.connect(velocity);velocity.connect(track.gain);source.start(time);return true;
 }
-const stretchedPandeiroCache=new Map();
-function stretchPandeiroBuffer(input,targetDuration){
+const stretchedPercussionCache=new Map();
+function stretchPercussionBuffer(input,targetDuration){
  const rate=input.sampleRate,frames=Math.max(1,Math.round(targetDuration*rate)),channels=input.numberOfChannels;
- const output=ctx.createBuffer(channels,frames,rate),grain=Math.max(256,Math.round(rate*.080)),hop=Math.floor(grain/2),ratio=targetDuration/input.duration;
- const weights=new Float32Array(frames);
+ if(Math.abs(targetDuration/input.duration-1)<.003)return input;
+ const output=ctx.createBuffer(channels,frames,rate),grain=Math.max(512,Math.round(rate*.042)),hop=Math.floor(grain/2),overlap=grain-hop;
+ const search=Math.max(32,Math.round(rate*.010)),searchStep=32;
  const outChannels=Array.from({length:channels},(_,c)=>output.getChannelData(c));
  const inChannels=Array.from({length:channels},(_,c)=>input.getChannelData(c));
+ const weights=new Float32Array(frames);
+ let previousStart=0;
  for(let outStart=0;outStart<frames;outStart+=hop){
-  const inStart=Math.max(0,Math.round(outStart/ratio));
-  const count=Math.min(grain,frames-outStart,input.length-inStart);
-  if(count<=0)continue;
+  const expected=outStart===0?0:Math.round(outStart/(targetDuration/input.duration));
+  const maxStart=Math.max(0,input.length-grain);
+  let chosen=Math.max(0,Math.min(maxStart,expected));
+  if(outStart>0&&outStart<frames){
+   let bestScore=-Infinity;
+   const low=Math.max(0,expected-search),high=Math.min(maxStart,expected+search);
+   for(let candidate=low;candidate<=high;candidate+=searchStep){
+    let dot=0,aa=0,bb=0;
+    const compare=Math.min(overlap,frames-outStart);
+    for(let n=0;n<compare;n+=4){
+     const w=.5-.5*Math.cos(2*Math.PI*n/Math.max(1,grain-1));
+     let existing=0,incoming=0;
+     for(let c=0;c<channels;c++){
+      existing+=outChannels[c][outStart+n]/Math.max(.0001,weights[outStart+n]);
+      incoming+=inChannels[c][candidate+n];
+     }
+     existing/=channels;incoming/=channels;
+     dot+=existing*incoming*w;aa+=existing*existing*w;bb+=incoming*incoming*w;
+    }
+    const score=dot/Math.sqrt(Math.max(1e-12,aa*bb));
+    if(score>bestScore){bestScore=score;chosen=candidate}
+   }
+  }
+  previousStart=chosen;
+  const count=Math.min(grain,frames-outStart,input.length-chosen);
   for(let n=0;n<count;n++){
    const w=.5-.5*Math.cos(2*Math.PI*n/Math.max(1,grain-1));
    weights[outStart+n]+=w;
-   for(let c=0;c<channels;c++)outChannels[c][outStart+n]+=inChannels[c][inStart+n]*w;
+   for(let c=0;c<channels;c++)outChannels[c][outStart+n]+=inChannels[c][chosen+n]*w;
   }
  }
- for(let n=0;n<frames;n++){const w=weights[n]||1;for(let c=0;c<channels;c++)outChannels[c][n]/=w}
+ for(let n=0;n<frames;n++){
+  const w=weights[n];
+  for(let c=0;c<channels;c++)outChannels[c][n]=w>1e-6?outChannels[c][n]/w:0;
+ }
  return output;
 }
 function getPandeiroTempoBuffer(track,barDuration){
  const original=sampleBuffers[track.sampleKey];if(!original)return null;
  const cacheKey=track.sampleKey+':'+Math.round(barDuration*1000);
- if(stretchedPandeiroCache.has(cacheKey))return stretchedPandeiroCache.get(cacheKey);
- const stretched=stretchPandeiroBuffer(original,barDuration);
- stretchedPandeiroCache.set(cacheKey,stretched);
- if(stretchedPandeiroCache.size>24)stretchedPandeiroCache.delete(stretchedPandeiroCache.keys().next().value);
+ if(stretchedPercussionCache.has(cacheKey))return stretchedPercussionCache.get(cacheKey);
+ const stretched=stretchPercussionBuffer(original,barDuration);
+ stretchedPercussionCache.set(cacheKey,stretched);
+ if(stretchedPercussionCache.size>24)stretchedPercussionCache.delete(stretchedPercussionCache.keys().next().value);
  return stretched;
 }
 function startPandeiroLoop(track,time,stepsPerBar){
@@ -87,6 +117,7 @@ function startPandeiroLoop(track,time,stepsPerBar){
  try{track.loopSource?.stop(time)}catch(e){}
  const source=ctx.createBufferSource(),fade=ctx.createGain();
  source.buffer=buffer;source.loop=false;
+ source.playbackRate.setValueAtTime(1,time);source.detune.setValueAtTime(0,time);
  fade.gain.setValueAtTime(0,time);fade.gain.linearRampToValueAtTime(1,time+.008);
  fade.gain.setValueAtTime(1,Math.max(time+.009,time+barDuration-.016));fade.gain.linearRampToValueAtTime(0,time+barDuration);
  source.connect(fade);fade.connect(track.gain);source.start(time);source.stop(time+barDuration+.006);
