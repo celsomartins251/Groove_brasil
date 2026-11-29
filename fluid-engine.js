@@ -98,9 +98,10 @@
     configureTracks(tracks) {
       if (!this.ready) return;
       this.stop();
-      if (tracks.length > 16) throw new Error('O FluidSynth permite no máximo 16 canais MIDI simultâneos nesta configuração.');
+      const midiTracks = tracks.filter(track => !track.sampleKey);
+      if (midiTracks.length > 16) throw new Error('O FluidSynth permite no máximo 16 canais MIDI simultâneos nesta configuração.');
       this.channels.clear();
-      tracks.forEach((track, index) => {
+      midiTracks.forEach((track, index) => {
         const channel = index;
         track.fluidChannel = channel;
         this.channels.set(track.id, channel);
@@ -108,11 +109,11 @@
         // Banco 128 = banco de percussão GM; programa 0 = kit padrão.
         this.synth.midiProgramSelect(channel, this.soundfontId, 128, 0);
       });
-      tracks.forEach(track => this.setTrack(track, tracks));
+      midiTracks.forEach(track => this.setTrack(track, tracks));
     }
 
     setTrack(track, tracks) {
-      if (!this.ready || !Number.isInteger(track.fluidChannel)) return;
+      if (!this.ready || track.sampleKey || !Number.isInteger(track.fluidChannel)) return;
       const hasSolo = tracks.some(item => item.solo);
       const audible = !track.mute && (!hasSolo || track.solo);
       const volume = audible ? Math.round(Math.max(0, Math.min(1, track.volume)) * 127) : 0;
