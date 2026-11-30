@@ -18,7 +18,10 @@ const CORE_FILES = [
   './Aro_Caixa.wav',
   './Zabumba_Grave.wav',
   './Zabumba_Aguda.wav',
-  './Zabumba_Vareta.wav'
+  './Zabumba_Vareta.wav',
+  './Triângulo_Aberto1.wav',
+  './Triângulo_Triangulo_aberto_2.wav',
+  './Triângulo_fechado.wav'
 ];
 
 self.addEventListener('install', event => {
