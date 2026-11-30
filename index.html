@@ -47,7 +47,7 @@
 .s-name{width:100%;height:24px;border-radius:5px;color:#111;font:700 11px/24px system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
 .s-eq{width:100%;padding:3px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#111113;border-radius:6px}.s-eq svg{width:100%;height:34px}.s-eq span{font-size:9px;font-weight:700;color:#e8c46a;letter-spacing:.06em}
 .s-pan{display:flex;flex-direction:column;align-items:center;width:100%;font-size:9px;font-weight:700;color:#9a9484}.s-pan input{width:88px;accent-color:#cfc8b6}
-.s-ms{display:flex;gap:6px}.s-ms .mini{width:34px;min-height:34px;padding:0}
+.s-ms{display:flex;gap:6px}.s-ms .mini{width:34px;min-height:34px;padding:0}.s-ms .mini.mute-active{background:#8f2929;border-color:#e05252;color:#fff}.s-ms .mini.solo-active{background:#176b39;border-color:#36c56d;color:#fff}
 .s-fader{display:flex;gap:4px;align-items:stretch;height:176px;width:88px;justify-content:space-between}
 .scale{display:flex;flex-direction:column;justify-content:space-between;font-size:9px;color:#9a9484;padding:4px 0}.scale b{font-weight:600}
 .vfader{writing-mode:vertical-lr;direction:rtl;-webkit-appearance:slider-vertical;appearance:slider-vertical;width:30px;height:100%;margin:0;accent-color:#cfc8b6}
@@ -381,7 +381,7 @@ function schedule(){if(!playing)return;const perBar=meterSteps(),n=totalSteps(),
  const v=t.pattern[ix%Math.max(1,t.pattern.length)]||'.';
  if(v!=='.'&&t.gain){
   if(t.sampleKey){if(!triggerSample(t,nextTime,v==='X'))hit(t.type,nextTime,t.volume,v==='X',t.gain)}
-  else if(fluidEngine?.ready)fluidEngine.schedule(t,nextTime,v==='X');
+  else if(fluidEngine?.ready){fluidEngine.schedule(t,nextTime,v==='X');const hasSolo=tracks.some(x=>x.solo);if(!t.mute&&(!hasSolo||t.solo)&&t.volume>0)t._lv=Math.max(t._lv||0,(v==='X'?.95:.68)*Math.min(1,t.volume*1.25));}
   else hit(t.type,nextTime,t.volume,v==='X',t.gain);
  }
 });if($('#metronome').checked&&pos%4===0)click(nextTime,pos%perBar===0);queue.push({time:nextTime,index:ix})}nextTime+=60/bpm/beatDiv;step++}}
