@@ -14,7 +14,7 @@
   };
 
   const GM_DRUM_NOTE = {
-    surdo: 36, surdo2: 35, pand: 54, tamb: 54, agogo: 68, agogoGrave: 67,
+    surdo: 36, surdo2: 35, pand: 54, tamb: 54, agogo: 67, agogoGrave: 68,
     ganza: 70, caixa: 38, clave: 75, tri: 81, kick: 36,
     snare: 38, hat: 42, brush: 70, ride: 51
   };
