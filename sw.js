@@ -1,4 +1,4 @@
-const CACHE = 'groove-brasil-shell-v24';
+const CACHE = 'groove-brasil-shell-v25';
 const CORE = ['./', './index.html', './manifest.webmanifest', './fluid-engine.js', './vendor/libfluidsynth-2.4.6.js', './vendor/js-synthesizer.min.js', './vendor/js-synthesizer.worklet.min.js', './icon-192.png', './icon-512.png', './samples/tamborim-nota-forte.wav', './samples/surdo.wav'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
