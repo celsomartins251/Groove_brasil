@@ -1,5 +1,5 @@
-const CACHE = 'groove-brasil-shell-v34';
-const CORE = ['./', './index.html', './manifest.webmanifest', './fluid-engine.js', './vendor/libfluidsynth-2.4.6.js', './vendor/js-synthesizer.min.js', './vendor/js-synthesizer.worklet.min.js', './icon-192.png', './icon-512.png', './samples/tamborim-nota-forte.wav', './samples/surdo.wav', './BUMBO_piseiro_forro.wav', './caixa_piseiro-_forro.wav'];
+const CACHE = 'groove-brasil-shell-v35';
+const CORE = ['./', './index.html', './manifest.webmanifest', './fluid-engine.js', './vendor/libfluidsynth-2.4.6.js', './vendor/js-synthesizer.min.js', './vendor/js-synthesizer.worklet.min.js', './icon-192.png', './icon-512.png', './samples/tamborim-nota-forte.wav', './samples/surdo.wav', './BUMBO_piseiro_forro.wav', './caixa_piseiro-_forro.wav', './Aro_Caixa.wav', './Zabumba_Grave.wav', './Zabumba_Aguda.wav', './Zabumba_Vareta.wav', './Triângulo_Aberto1.wav', './Triângulo_Triangulo_aberto_2.wav', './Triângulo_fechado.wav'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
