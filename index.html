@@ -60,6 +60,45 @@
 #eqSvg,.tail{width:100%;height:auto;background:#0d0d0f;border:1px solid #2e2e33;border-radius:10px;touch-action:none;font-family:system-ui,sans-serif}.tail{touch-action:auto}
 .fx-bands{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.fx-band{display:block;padding:8px 10px;border-radius:8px;background:#111113;border:1px solid #2e2e33}
 .fx-band span{display:block;font-size:10px;font-weight:700}.fx-band output{display:block;font-size:14px;font-weight:600}.fx-band input{width:100%;accent-color:#e8c46a;margin:4px 0 0}
+
+/* Ajuste responsivo dos Grooves: somente telas de celular */
+@media (max-width: 600px) {
+  #patternList,
+  #rhythmList {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    min-width: 0;
+    width: 100%;
+  }
+  #patternList .pattern-item {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  #patternList .pattern-item .chip {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+    line-height: 1.3;
+  }
+  #patternList .pattern-item .mini {
+    flex: 0 0 34px;
+    min-width: 34px;
+  }
+  #rhythmList > .chip {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+}
 </style></head>
 <body><div id="launchSplash" aria-hidden="true"><div class="splash-inner"><img src="./icon-512.png" alt=""><strong>GROOVE BRASIL</strong><span>Ritmos brasileiros</span><em class="splash-ce">Celso Martins</em><small class="splash-sub">Dicas de Música</small></div></div><main class="app">
 <header class="top"><button id="menuBtn" class="burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mainMenu"><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M1.5 1.5h19M1.5 8h19M1.5 14.5h19"/></svg></button><img class="mark" src="icon-192.png" alt="Pandeiro, símbolo do Groove Brasil"><div class="brand-ce" aria-label="Celso Martins, Dicas de Música"><span class="ce-name">Celso Martins</span><span class="ce-sub">Dicas de Música</span></div><div class="top-title"><h1>Groove Brasil</h1><p class="sub">Laboratório de ritmos brasileiros</p></div></header><nav id="mainMenu" class="main-menu" hidden aria-label="Menu principal"><div class="mm-sec">Ritmos e sons</div><button data-view="rhythms">Estilos de ritmos</button><button data-view="sf2">Biblioteca de SoundFonts</button><div class="mm-sec">Patterns</div><button data-act="exportPattern">Exportar pattern</button><button data-act="importPattern">Importar pattern</button><button data-view="midi">Importar MIDI</button><div class="mm-sec">Estudo</div><button data-view="saved">Grooves salvos</button><button data-view="playlist">Playlist de estudo</button><button data-view="record">Gravação</button><div class="mm-sec">Aplicativo</div><button data-view="engine">Motor sonoro FluidSynth</button><button data-act="openHelp" class="mm-help">❔ Ajuda e tutorial</button></nav><div id="viewScrim" hidden></div>
