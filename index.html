@@ -50,7 +50,7 @@
 .s-ms{display:flex;gap:6px}.s-ms .mini{width:34px;min-height:34px;padding:0}.s-ms .mini.mute-active{background:#8f2929;border-color:#e05252;color:#fff}.s-ms .mini.solo-active{background:#176b39;border-color:#36c56d;color:#fff}
 .s-fader{display:flex;gap:4px;align-items:stretch;height:176px;width:88px;justify-content:space-between}
 .scale{display:flex;flex-direction:column;justify-content:space-between;font-size:9px;color:#9a9484;padding:4px 0}.scale b{font-weight:600}
-.vfader{writing-mode:vertical-lr;direction:rtl;-webkit-appearance:slider-vertical;appearance:slider-vertical;width:30px;height:100%;margin:0;accent-color:#cfc8b6}
+.vfader{writing-mode:vertical-lr;direction:rtl;-webkit-appearance:none;appearance:none;width:36px;height:100%;margin:0;background:transparent;cursor:pointer;touch-action:pan-x}.vfader::-webkit-slider-runnable-track{width:6px;height:100%;background:linear-gradient(90deg,#090a0b 0%,#666a70 42%,#25272b 55%,#090a0b 100%);border:1px solid #050505;border-radius:4px;box-shadow:inset 0 0 4px #000}.vfader::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:22px;border:1px solid #c4c7ca;border-radius:4px;background:repeating-linear-gradient(90deg,transparent 0 5px,#55595e 5px 6px),linear-gradient(180deg,#f0f1f2 0%,#b8bbc0 22%,#666a70 48%,#d9dbdd 53%,#858990 100%);box-shadow:0 2px 5px #000,inset 0 1px 1px #fff9}.vfader::-moz-range-track{width:6px;background:linear-gradient(90deg,#090a0b,#666a70 42%,#25272b 55%,#090a0b);border:1px solid #050505;border-radius:4px;box-shadow:inset 0 0 4px #000}.vfader::-moz-range-thumb{width:32px;height:20px;border:1px solid #c4c7ca;border-radius:4px;background:repeating-linear-gradient(90deg,transparent 0 5px,#55595e 5px 6px),linear-gradient(180deg,#f0f1f2 0%,#b8bbc0 22%,#666a70 48%,#d9dbdd 53%,#858990 100%);box-shadow:0 2px 5px #000,inset 0 1px 1px #fff9}.vfader:focus-visible{outline:2px solid #e8c46a;outline-offset:3px}
 .mbar{width:12px;background:#26262a;border-radius:2px;position:relative;overflow:hidden;-webkit-mask:repeating-linear-gradient(to top,#000 0 5px,transparent 5px 7px);mask:repeating-linear-gradient(to top,#000 0 5px,transparent 5px 7px)}
 .mbar i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(to top,#3ec76b 0,#3ec76b 62%,#e8c46a 62%,#e8c46a 83%,#e5484d 83%);background-size:100% 176px;background-position:bottom}
 .s-db{width:76px;height:24px;border-radius:5px;background:#0a0a0b;border:1px solid #2e2e33;color:#e8c46a;font:600 12px/22px system-ui,sans-serif;text-align:center}
@@ -372,17 +372,18 @@ function drawFx(t,col){
  function drawTail(t){const a=Math.max(0,Math.min(1,(Number(t.reverb)||0)/100));fx.querySelectorAll('.tail rect').forEach((r,i)=>{const h=Math.max(2,60*a*Math.exp(-i/9));r.setAttribute('height',h);r.setAttribute('y',62-h)})}
  upd();
 }
-(function meterLoop(){requestAnimationFrame(meterLoop);try{tracks.forEach(t=>{if(!t._mi)return;let lv=0;if(playing&&t.meter&&t._mbuf){t.meter.getByteTimeDomainData(t._mbuf);let pk=0;for(let k=0;k<t._mbuf.length;k++){const a=Math.abs(t._mbuf[k]-128);if(a>pk)pk=a}lv=Math.min(1,Math.pow(pk/128,.55))}t._lv=Math.max(lv,(t._lv||0)*.9);t._mi.style.height=(t._lv*100).toFixed(0)+'%'})}catch(e){}})();
+(function meterLoop(){requestAnimationFrame(meterLoop);try{tracks.forEach(t=>{if(!t._mi)return;let lv=0;if(playing&&t.meter&&t._mbuf){t.meter.getByteTimeDomainData(t._mbuf);let pk=0;for(let k=0;k<t._mbuf.length;k++){const a=Math.abs(t._mbuf[k]-128);if(a>pk)pk=a}lv=Math.min(1,Math.pow(pk/128,.55))}if(playing&&t._meterTime&&ctx){const age=Math.max(0,ctx.currentTime-t._meterTime);lv=Math.max(lv,(t._meterPeak||0)*Math.exp(-age/.24))}t._lv=lv>(t._lv||0)?(t._lv||0)+(lv-(t._lv||0))*.78:(t._lv||0)*.86;if(t._lv<.004)t._lv=0;t._mi.style.height=(t._lv*100).toFixed(0)+'%'})}catch(e){}})();
 function releaseAllChannels(){tracks.forEach(t=>{t.solo=false;t.mute=false});tracks.forEach(applyTrack);renderMixer();$('#status').textContent='Todos os canais liberados.'}
 function loadRhythm(k){if(playing)stop();saveActivePattern();key=k;tracks=cloneTracks(rhythms[k]);bars=rhythms[k].bars;bpm=rhythms[k].bpm;if(ctx)buildGraph();saveActivePattern();render();$('#status').textContent='Levada carregada: '+rhythms[k].name}
 function setBpm(v){bpm=Math.max(40,Math.min(240,Math.round(v)));$('#bpmValue').textContent=bpm;$('#bpmRange').value=bpm;saveActivePattern()}
-function schedule(){if(!playing)return;const perBar=meterSteps(),n=totalSteps(),count=$('#countIn').checked?perBar:0,beatDiv=4;while(nextTime<ctx.currentTime+.10){const pos=step-count;if(pos<0){if(pos%4===0)click(nextTime,pos===-count);queue.push({time:nextTime,index:-1})}else{const ix=pos%n;tracks.forEach(t=>{
- if(t.loopSample){if(ix%perBar===0)startPandeiroLoop(t,nextTime,perBar);return}
+function schedule(){if(!playing)return;const perBar=meterSteps(),n=totalSteps(),count=$('#countIn').checked?perBar:0,beatDiv=4,hasSolo=tracks.some(x=>x.solo);while(nextTime<ctx.currentTime+.10){const pos=step-count;if(pos<0){if(pos%4===0)click(nextTime,pos===-count);queue.push({time:nextTime,index:-1})}else{const ix=pos%n;tracks.forEach(t=>{
+ if(t.loopSample){if(ix%perBar===0){startPandeiroLoop(t,nextTime,perBar);if(!t.mute&&(!hasSolo||t.solo)&&t.volume>0){t._meterPeak=Math.min(1,.78*t.volume);t._meterTime=nextTime}}return}
  const v=t.pattern[ix%Math.max(1,t.pattern.length)]||'.';
  if(v!=='.'&&t.gain){
   if(t.sampleKey){if(!triggerSample(t,nextTime,v==='X'))hit(t.type,nextTime,t.volume,v==='X',t.gain)}
-  else if(fluidEngine?.ready){fluidEngine.schedule(t,nextTime,v==='X');const hasSolo=tracks.some(x=>x.solo);if(!t.mute&&(!hasSolo||t.solo)&&t.volume>0)t._lv=Math.max(t._lv||0,(v==='X'?.95:.68)*Math.min(1,t.volume*1.25));}
+  else if(fluidEngine?.ready){fluidEngine.schedule(t,nextTime,v==='X')}
   else hit(t.type,nextTime,t.volume,v==='X',t.gain);
+  if(!t.mute&&(!hasSolo||t.solo)&&t.volume>0){t._meterPeak=Math.min(1,(v==='X'?.98:.72)*Math.min(1,t.volume*1.3));t._meterTime=nextTime}
  }
 });if($('#metronome').checked&&pos%4===0)click(nextTime,pos%perBar===0);queue.push({time:nextTime,index:ix})}nextTime+=60/bpm/beatDiv;step++}}
 function paintPlayhead(i){if(lastPainted>=0)stepElements[lastPainted]?.forEach(x=>x.classList.remove('playhead'));lastPainted=i;if(i>=0)stepElements[i]?.forEach(x=>x.classList.add('playhead'))}
