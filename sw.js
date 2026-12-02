@@ -1,5 +1,5 @@
 /* Groove Brasil — Service Worker */
-const CACHE_NAME = 'groove-brasil-shell-v43';
+const CACHE_NAME = 'groove-brasil-shell-v44';
 
 const CORE_FILES = [
   './',
