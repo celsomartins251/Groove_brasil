@@ -373,7 +373,7 @@ function eqPathD(t,W,H,R){let d='';for(let i=0;i<=60;i++){const f=20*Math.pow(10
 const volDb=v=>v>0.001?(20*Math.log10(v)).toFixed(1):'-∞';
 function enableMixerDrag(scroller){let down=false,startX=0,startScroll=0,pointerId=null;scroller.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(e.target.closest('button,input,select,textarea,a,label'))return;down=true;pointerId=e.pointerId;startX=e.clientX;startScroll=scroller.scrollLeft;scroller.classList.add('dragging');try{scroller.setPointerCapture(pointerId)}catch(_){} });scroller.addEventListener('pointermove',e=>{if(!down||e.pointerId!==pointerId)return;const dx=e.clientX-startX;scroller.scrollLeft=startScroll-dx});const end=e=>{if(!down||e.pointerId!==pointerId)return;down=false;scroller.classList.remove('dragging');try{scroller.releasePointerCapture(pointerId)}catch(_){}pointerId=null};scroller.addEventListener('pointerup',end);scroller.addEventListener('pointercancel',end);scroller.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){scroller.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false})}
 function renderMixer(){
- const host=$('#mixer');host.innerHTML='';host.className='console';
+ const host=$('#mixer'),previousStrips=host.querySelector('.strips'),savedScrollLeft=previousStrips?previousStrips.scrollLeft:0;host.innerHTML='';host.className='console';
  if(!tracks.some(t=>t.id===fxSel))fxSel=null;
  const fx=document.createElement('div');fx.id='fxPanel';fx.className='fx-panel';host.append(fx);
  const strips=document.createElement('div');strips.className='strips';host.append(strips);enableMixerDrag(strips);
@@ -392,6 +392,7 @@ function renderMixer(){
   const pn=c.querySelector('.pan');pn.oninput=()=>{t.pan=+pn.value;applyTrack(t);saveActivePattern()};
   c.querySelector('.s-eq').onclick=()=>{fxSel=(fxSel===t.id?null:t.id);updateFluidFx();renderMixer()};
   t._mi=c.querySelector('.mbar i');strips.append(c)});
+ strips.scrollLeft=savedScrollLeft;
  const tr=tracks.find(t=>t.id===fxSel);if(tr)drawFx(tr,CHCOL[tracks.indexOf(tr)%CHCOL.length]);else fx.hidden=true;updateFluidFx();
 }
 function drawFx(t,col){
