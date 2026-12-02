@@ -472,10 +472,10 @@ function exportGrooveMidi(){
   if(events.length)selected.push({name:t.name||'Percussão',events});
  }
  if(!selected.length){$('#status').textContent='Não há batidas editáveis na grade para exportar. Loops de áudio gravados não geram notas MIDI.';return}
- const conductor=[...midiMetaText(0x03,'Groove Brasil'),0,0xff,0x51,3,(tempo>>>16)&255,(tempo>>>8)&255,tempo&255,0,0xff,0x58,4,beats,Math.round(Math.log2(denominator)),24,8,...midiVarLen(totalTicks),0xff,0x2f,0];
+ const conductor=[0,...midiMetaText(0x03,'Groove Brasil'),0,0xff,0x51,3,(tempo>>>16)&255,(tempo>>>8)&255,tempo&255,0,0xff,0x58,4,beats,Math.round(Math.log2(denominator)),24,8,...midiVarLen(totalTicks),0xff,0x2f,0];
  const chunks=[midiChunk('MTrk',conductor)];
  for(const track of selected){
-  track.events.sort((a,b)=>a.tick-b.tick||(a.bytes[0]-b.bytes[0]));let last=0,bytes=[...midiMetaText(0x03,track.name.slice(0,120))];
+  track.events.sort((a,b)=>a.tick-b.tick||(a.bytes[0]-b.bytes[0]));let last=0,bytes=[0,...midiMetaText(0x03,track.name.slice(0,120))];
   for(const ev of track.events){bytes.push(...midiVarLen(ev.tick-last),...ev.bytes);last=ev.tick}
   bytes.push(...midiVarLen(Math.max(0,totalTicks-last)),0xff,0x2f,0);chunks.push(midiChunk('MTrk',bytes));
  }
